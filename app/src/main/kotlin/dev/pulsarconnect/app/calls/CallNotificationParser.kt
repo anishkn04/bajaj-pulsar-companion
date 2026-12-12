@@ -11,6 +11,7 @@ import dev.pulsarconnect.core.ble.CallerName
 data class CallNotificationSnapshot(
     val packageName: String,
     val category: String?,
+    val callerName: String?,
     val title: String?,
     val text: String?,
 )
@@ -48,7 +49,10 @@ class CallNotificationParser(dialerPackages: Set<String>) {
         if (missed) return CallNotificationSignal.Missed
 
         if (snapshot.category != CATEGORY_CALL) return null
-        return CallNotificationSignal.CallerName(extractName(title) ?: extractName(text))
+        val callerName = extractName(clean(snapshot.callerName))
+            ?: extractName(title)
+            ?: extractName(text)
+        return CallNotificationSignal.CallerName(callerName)
     }
 
     private fun clean(raw: String?): String? =
