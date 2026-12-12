@@ -121,7 +121,9 @@ Privacy model:
 
 - Both switches default to off and are separate from the battery/signal switch.
 - Call data comes from a `NotificationListenerService` reading only the dialer's
-  call notification. The app requests neither `READ_CONTACTS` nor `READ_CALL_LOG`.
+  call notification. On Android 12+, it prefers the CallStyle caller `Person` name,
+  then falls back to the notification title/text. The app requests neither
+  `READ_CONTACTS` nor `READ_CALL_LOG`.
 - The dialer package allowlist is the active default dialer plus stock OEM dialers;
   notifications from every other app are ignored.
 - Only a display label may leave the parser. Phone-shaped values, generic labels

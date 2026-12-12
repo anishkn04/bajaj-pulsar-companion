@@ -1,6 +1,8 @@
 package dev.pulsarconnect.app.calls
 
 import android.app.Notification
+import android.app.Person
+import android.os.Build
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import dev.pulsarconnect.app.PulsarConnectApplication
@@ -40,6 +42,7 @@ class NotificationCallListenerService : NotificationListenerService() {
             val snapshot = CallNotificationSnapshot(
                 packageName = sbn.packageName,
                 category = notification.category,
+                callerName = callStyleCallerName(notification),
                 title = notification.extras
                     ?.getCharSequence(Notification.EXTRA_TITLE)
                     ?.toString(),
@@ -103,4 +106,12 @@ class NotificationCallListenerService : NotificationListenerService() {
     private fun isNavigationNotification(notification: Notification): Boolean =
         (notification.flags and Notification.FLAG_ONGOING_EVENT) != 0 ||
             notification.category == NavNotificationParser.CATEGORY_NAVIGATION
+
+    @Suppress("DEPRECATION")
+    private fun callStyleCallerName(notification: Notification): String? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+        val caller = notification.extras
+            ?.getParcelable(Notification.EXTRA_CALL_PERSON) as? Person
+        return caller?.name?.toString()
+    }
 }
