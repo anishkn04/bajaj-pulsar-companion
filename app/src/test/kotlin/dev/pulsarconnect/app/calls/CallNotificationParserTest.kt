@@ -11,9 +11,10 @@ class CallNotificationParserTest {
     private fun snapshot(
         packageName: String = dialer,
         category: String? = "call",
+        callerName: String? = null,
         title: String? = null,
         text: String? = null,
-    ) = CallNotificationSnapshot(packageName, category, title, text)
+    ) = CallNotificationSnapshot(packageName, category, callerName, title, text)
 
     @Test
     fun `notifications from other apps are ignored even when they look like calls`() {
@@ -48,6 +49,26 @@ class CallNotificationParserTest {
         assertEquals(
             CallNotificationSignal.CallerName("Asha"),
             parser.parse(snapshot(title = "Incoming call", text = "Asha")),
+        )
+    }
+
+    @Test
+    fun `CallStyle caller name takes precedence over notification title and text`() {
+        assertEquals(
+            CallNotificationSignal.CallerName("Asha"),
+            parser.parse(
+                snapshot(callerName = "Asha", title = "Incoming call", text = "Unknown"),
+            ),
+        )
+    }
+
+    @Test
+    fun `invalid CallStyle caller name falls back to notification title and text`() {
+        assertEquals(
+            CallNotificationSignal.CallerName("Asha"),
+            parser.parse(
+                snapshot(callerName = "+1 (555) 010-9999", title = "Asha"),
+            ),
         )
     }
 
