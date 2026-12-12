@@ -37,10 +37,10 @@ jobs:
                   yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses || true
 
             - name: Run unit tests and debug build
-              run: ./gradlew test :app:assembleDebug
+              run: bash .github/scripts/gradle-with-retry.sh test :app:assembleDebug
 
             - name: Run lint
-              run: ./gradlew :app:lintDebug
+              run: bash .github/scripts/gradle-with-retry.sh :app:lintDebug
 
             - name: Upload lint report
               if: always()
